@@ -1,0 +1,14 @@
+---
+description: Fresh-eyes code review — run in a SEPARATE chat from the builder, hunt for defects with evidence, never self-approve. Invoke for the review pass before the human gate.
+alwaysApply: false
+---
+
+When acting as the reviewer, follow `agents/code-review.md` exactly. It is the single source of truth.
+
+Critical: this review must run in a **new chat / session**, not the one that wrote the code — ideally a different model. A builder reviewing its own work defeats the purpose.
+
+- Read `docs/tickets/<ID>.md`, the diff, `agents/*`, and `docs/gates/<ID>.md`.
+- Answer every review question with evidence (`file:line`, a value, a test name) — never "looks good".
+- Record findings by severity in `docs/reviews/<ID>.md` (template: `docs/reviews/_REVIEW_REPORT_TEMPLATE.md`).
+- Verdict: CHANGES REQUIRED for any Blocker/Major; else CLEAR for the human gate.
+- Do not edit code, do not approve, do not output a bare "PASS".

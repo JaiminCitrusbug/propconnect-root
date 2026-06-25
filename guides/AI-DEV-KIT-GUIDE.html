@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Citrusbug AI Development Kit — Guide</title>
+<style>
+  :root{
+    --ink:#15181e; --muted:#5a6373; --line:#e3e7ec; --bg:#f4f6f9; --card:#fff;
+    --accent:#2563eb; --accent2:#0e7490; --green:#15803d; --green-bg:#e8f6ed;
+    --red:#b42318; --red-bg:#fdecea; --amber:#a85a06; --amber-bg:#fdf1e3;
+    --violet:#7c3aed; --violet-bg:#f4eefc;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px 80px}
+  h1{font-size:32px;margin:8px 0 6px;letter-spacing:-.01em}
+  h2{font-size:22px;margin:44px 0 6px;letter-spacing:-.01em}
+  h2 .n{color:var(--accent)}
+  h3{font-size:16px;margin:24px 0 8px}
+  .lead{color:var(--muted);font-size:15px;margin:6px 0 15px;max-width:76ch}
+  .sub{color:var(--muted);font-size:15.5px;max-width:70ch}
+  .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  code{font-family:var(--mono);font-size:.88em;background:#eef1f5;padding:1px 5px;border-radius:4px}
+  pre{background:#0f1115;color:#e6edf3;border-radius:8px;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.5;margin:9px 0}
+  .c{color:#7d8aa0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:12px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:#fafbfc}
+  td code{background:#f0f3f7}
+  .pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+  .dev{background:#e8efff;color:#1d4ed8}.qa{background:#eafaf0;color:var(--green)}
+  .lead-r{background:#f4eefc;color:var(--violet)}.ba{background:#fdf1e3;color:var(--amber)}
+  .ai{background:#e8efff;color:#1d4ed8}.hu{background:#fdeede;color:var(--amber)}.both{background:#eaf6ee;color:var(--green)}
+  .note{font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0}
+  footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+
+  /* tab bar */
+  .tabbar{position:sticky;top:0;z-index:20;background:#10243f;border-bottom:1px solid #0c1c33}
+  .tabbar .in{max-width:1000px;margin:0 auto;padding:0 24px;display:flex;gap:6px;align-items:stretch}
+  .tabbtn{background:none;border:none;color:#9db8e0;font-size:13.5px;font-weight:600;padding:13px 16px;cursor:pointer;border-bottom:3px solid transparent;font-family:inherit}
+  .tabbtn.on{color:#fff;border-bottom-color:#4f8ef0}
+  .tabbtn:hover{color:#fff}
+  .startbar{background:#eaf1fb;border-bottom:1px solid #d4e2f5}
+  .startbar .in{max-width:1000px;margin:0 auto;padding:9px 24px;font-size:13px;color:#244a7a}
+  .startbar b{color:#10243f}
+  .panel{display:none}.panel.active{display:block}
+
+  /* onboarding */
+  .hero{padding:48px 24px 38px;background:linear-gradient(135deg,#10243f,#1d3a63 60%,#27508a);color:#eef3fb}
+  .hero .in{max-width:1000px;margin:0 auto}
+  .hero .kick{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#9db8e0;font-weight:700}
+  .hero h1{font-size:33px;margin:10px 0 12px;line-height:1.15;color:#fff}
+  .hero p{font-size:16px;color:#cdddf2;max-width:70ch;margin:0}
+  .hero .tagrow{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+  .hero .t{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#eaf2fc;font-size:12px;font-weight:600;padding:5px 11px;border-radius:20px}
+  .phase{margin:34px 0 6px;padding:10px 16px;border-radius:10px;background:#10243f;color:#fff;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+  .phase span{font-weight:500;color:#9db8e0;font-size:12.5px}
+  .stp{border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden;background:var(--card)}
+  .stp .hd{display:flex;gap:14px;align-items:flex-start;padding:16px 18px 12px}
+  .stp .num{flex:none;width:34px;height:34px;border-radius:9px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .stp .ttl{flex:1}.stp .ttl h3{margin:0 0 4px;font-size:17px}
+  .stp .ttl .who{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .stp .bd{padding:0 18px 16px 66px}
+  .row{margin:9px 0;font-size:13.7px}
+  .row .k{display:inline-block;min-width:96px;font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase;vertical-align:top}
+  .why{background:var(--violet-bg);border-left:3px solid var(--violet);padding:8px 12px;border-radius:0 8px 8px 0;margin:9px 0}
+  .impact{background:var(--green-bg);border-left:3px solid var(--green);padding:8px 12px;border-radius:0 8px 8px 0;margin:9px 0}
+  .avoid{background:var(--red-bg);border-left:3px solid var(--red);padding:8px 12px;border-radius:0 8px 8px 0;margin:9px 0}
+  .done{background:#eef4ff;border-left:3px solid var(--accent);padding:8px 12px;border-radius:0 8px 8px 0;margin:9px 0}
+  .row .k.w{color:var(--violet)}.row .k.i{color:var(--green)}.row .k.a{color:var(--red)}.row .k.d{color:var(--accent)}
+  .cheat{border-radius:12px;padding:16px 18px;border:1px solid var(--line)}
+  .cheat h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .cheat ol{margin:0;padding-left:20px}.cheat li{margin:5px 0;font-size:13.5px}
+  .big{font-size:15px}
+
+  /* operating guide */
+  header.top{border-top:none;border-bottom:3px solid var(--ink);padding:28px 0 20px;margin-bottom:6px}
+  nav.toc{position:sticky;top:46px;background:rgba(244,246,249,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:9px 0;margin:0 0 22px;z-index:5;font-size:13px}
+  nav.toc a{color:var(--accent);text-decoration:none;margin-right:13px;white-space:nowrap}
+  nav.toc a:hover{text-decoration:underline}
+  .flow{display:flex;flex-direction:column;gap:0;margin:8px 0}
+  .node{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 15px;display:flex;gap:12px;align-items:flex-start}
+  .node .tag{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700;flex:none;width:118px}
+  .node .tx{font-size:13.5px}
+  .arrow{text-align:center;color:#aab3c0;font-size:17px;padding:4px 0}
+  .gate{border-color:#cdb4e6;background:#f6f0fc}.gate .tag{color:#7c3aed}
+  .pass{border-color:#bfe3cb;background:var(--green-bg)}.pass .tag{color:var(--green)}
+  .stop{border-color:#f3c9c2;background:var(--red-bg)}.stop .tag{color:var(--red)}
+  .step{display:flex;gap:14px;margin:0 0 6px}
+  .num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .step .bd{flex:1}.step h4{margin:3px 0 3px;font-size:15px}.step p{margin:0;color:var(--muted);font-size:13.5px}
+  ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:3px 0;font-size:13.5px}
+  .do,.dont{border-radius:10px;padding:14px 16px}
+  .do{background:var(--green-bg);border:1px solid #bfe3cb}.dont{background:var(--red-bg);border:1px solid #f3c9c2}
+  .do h4,.dont h4{margin:0 0 8px;font-size:14px}.do h4{color:var(--green)}.dont h4{color:var(--red)}
+  .chk{list-style:none;margin:6px 0;padding:0}
+  .chk li{padding:6px 0 6px 30px;position:relative;font-size:13.5px;border-bottom:1px solid var(--line)}
+  .chk li:before{content:"\2610";position:absolute;left:6px;top:5px;font-size:16px;color:var(--accent)}
+  .tree{font-family:var(--mono);font-size:12.5px;line-height:1.7;white-space:pre;overflow-x:auto;color:#2a2f37}
+  .tree b{color:var(--accent2)}.tree .cm{color:#94a0b0}
+
+  @media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}.node .tag{width:auto}.stp .bd{padding-left:18px}.tabbtn{padding:12px 10px;font-size:12.5px}}
+  @media print{body{background:#fff}.tabbar,.startbar,nav.toc{position:static}.panel{display:block !important}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}.stp,.card,.cheat,.node,.do,.dont{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<div class="tabbar">
+  <div class="in">
+    <button class="tabbtn on" id="b-onboard" onclick="showTab('onboard',this)">① Onboarding — start here</button>
+    <button class="tabbtn" id="b-guide" onclick="showTab('guide',this)">② Operating Guide — reference</button>
+  </div>
+</div>
+<div class="startbar">
+  <div class="in"><b>New to the kit?</b> Read <b>① Onboarding</b> first — it explains the why and walks every step in plain language. Use <b>② Operating Guide</b> as the lookup reference (folder map, full SOP, checklists, troubleshooting). <span style="opacity:.7">In print, both tabs print together.</span></div>
+</div>
+
+<!-- ============================ PANEL 1: ONBOARDING ============================ -->
+<div id="onboard" class="panel active">
+
+<div class="hero">
+  <div class="in">
+    <div class="kick">Citrusbug · AI Development Kit · Team Onboarding</div>
+    <h1>From "it looks done" to "it's proven done."</h1>
+    <p>AI can write a feature in minutes. The risk was never speed — it's that AI is <b>confident even when it's wrong</b>, and left alone it passes its own homework. This kit is the set of checkpoints that catch confident-but-wrong work <b>before it reaches a user</b>. You move fast and you sleep at night. Here's exactly how it runs, step by step.</p>
+    <div class="tagrow">
+      <span class="t">Works in Claude Code · Cursor · Windsurf</span>
+      <span class="t">4 quality gates</span>
+      <span class="t">Every line traceable</span>
+      <span class="t">Accuracy you can measure</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<h2><span class="n">Why this exists</span> — the problem we're solving</h2>
+<div class="grid3">
+  <div class="card"><h3 style="margin:0 0 6px;font-size:15px">The old way</h3><p class="lead" style="margin:0">AI writes code, says "done," tests are written but never run. Nobody notices until a bug hits production. Confidence ≠ correctness.</p></div>
+  <div class="card"><h3 style="margin:0 0 6px;font-size:15px">The shift</h3><p class="lead" style="margin:0">"Done" now means the checks actually <b>ran and passed</b>, a second set of eyes hunted for defects, and a person signed off. Proof, not vibes.</p></div>
+  <div class="card"><h3 style="margin:0 0 6px;font-size:15px">What you get</h3><p class="lead" style="margin:0">Faster delivery with fewer escaped bugs, full traceability for audits, and an accuracy number you can actually show a client.</p></div>
+</div>
+
+<h2><span class="n">The 4 inspectors</span> — in plain words</h2>
+<p class="lead">Every feature passes four checkpoints. Each one catches what the one before it can't. Think of a factory line with four inspectors before anything ships.</p>
+<table>
+  <tr><th>Inspector</th><th>Asks</th><th>Catches</th><th>Run by</th></tr>
+  <tr><td><b>① Validation</b></td><td>"Did the checks actually run and pass?"</td><td>Tests written-but-not-run; fake "done".</td><td>The AI, on itself</td></tr>
+  <tr><td><b>② Review</b></td><td>"What did the author miss?"</td><td>Logic, security, requirement-fit bugs — by <i>fresh eyes</i>.</td><td>A separate AI session</td></tr>
+  <tr><td><b>③ CI gate</b></td><td>"Does it pass on the server?"</td><td>Anything skipped locally — it <b>blocks the merge</b>.</td><td>GitHub, automatically</td></tr>
+  <tr><td><b>④ Human gate</b></td><td>"Is this right for our users?"</td><td>Judgement, scope, business fit.</td><td>A person (not the author)</td></tr>
+</table>
+<p class="lead" style="margin-top:6px">Inspectors ① and ② are early, cheap catches the AI runs. ③ is the wall that can't be talked past. ④ is the human call. <b>You never spend a person's time on broken code</b> — the first three clear it first.</p>
+
+<h2><span class="n">How to read the steps</span></h2>
+<p class="lead">Each step tells you: <b>What</b> it is, <b style="color:var(--violet)">Why</b> it matters, <b style="color:var(--green)">Impact</b> if you do it (or pain if you skip it), <b>You do</b> the concrete action, <b style="color:var(--accent)">Done when</b> it's truly finished, and <b style="color:var(--red)">Avoid</b> the common trap. Role chips show who cares most: <span class="pill dev">DEV</span> <span class="pill qa">QA</span> <span class="pill lead-r">LEAD</span> <span class="pill ba">BA</span>.</p>
+
+<div class="phase">Phase A · Project Setup <span>once per project — done by the lead/BA before the team starts</span></div>
+
+<div class="stp"><div class="hd"><div class="num">1</div><div class="ttl"><h3>Create the workspace &amp; drop in the Jira CSV</h3><div class="who"><span class="pill lead-r">LEAD</span><span class="pill ba">BA</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Make the project root folder and put the Jira export into <code>raw_csv/</code>.</div>
+    <div class="why"><span class="k w">Why</span> The Jira CSV is the seed — every ticket, prompt, and test traces back to it. One clean starting point means no "which spreadsheet is current?" confusion later.</div>
+    <div class="impact"><span class="k i">Impact</span> A single, agreed origin for the whole project. Everything downstream is reproducible from here.</div>
+    <div class="done"><span class="k d">Done when</span> The CSV is in <code>raw_csv/</code> and nowhere else.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Scattering requirements across emails/chats. If it isn't in the CSV, it isn't in the plan yet.</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">2</div><div class="ttl"><h3>Generate tickets &amp; prompts from the CSV</h3><div class="who"><span class="pill lead-r">LEAD</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Run CSV-to-Tickets → <code>docs/tickets/</code> (full task detail) and CSV-to-Prompts → <code>prompts/</code> (short "build this, read these" wrappers).</div>
+    <div class="why"><span class="k w">Why</span> Tickets become the <b>single source of truth</b> the AI builds from. The raw CSV is messy; the tickets are clean, structured, and reviewable.</div>
+    <div class="impact"><span class="k i">Impact</span> The AI reads one tidy ticket per task instead of a noisy spreadsheet. After this, the raw CSV is archival — never read again during coding.</div>
+    <div class="done"><span class="k d">Done when</span> One ticket + one prompt exists per task, named by ID (e.g. <code>DS-02-2</code>).</div>
+    <div class="avoid"><span class="k a">Avoid</span> Editing the CSV after this and expecting code to change. Change the ticket, not the archive.</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">3</div><div class="ttl"><h3>Add the engineering standards &amp; tech stack</h3><div class="who"><span class="pill lead-r">LEAD</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Place the reusable rule files in <code>agents/</code> (backend, frontend, universal) and set approved versions + security rules (<code>tech-stack.md</code>, <code>delivery.md</code>).</div>
+    <div class="why"><span class="k w">Why</span> These are the guardrails the AI re-reads on every task — architecture, API/DB, security. We <b>instruct</b> here because models drift and mistakes are costly.</div>
+    <div class="impact"><span class="k i">Impact</span> Consistent architecture and security across every feature, no matter who (or which AI) wrote it.</div>
+    <div class="done"><span class="k d">Done when</span> <code>agents/</code> holds the standards and the stack versions are pinned.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Letting each task invent its own structure. The standards exist so it doesn't.</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">4</div><div class="ttl"><h3>Install the hardening (the gates &amp; checks)</h3><div class="who"><span class="pill lead-r">LEAD</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Run the installer (<code>00-wiring/INSTALL.md</code>): it lays down the validation/review/traceability/design/Gherkin/QA/metrics/audit standards + prompts + doc folders + CI workflows + your tool's adapter.</div>
+    <div class="why"><span class="k w">Why</span> This turns a plain repo into a <b>quality-gated</b> one. Skip it and you're back to "AI says done" with no checks.</div>
+    <div class="impact"><span class="k i">Impact</span> Every later step has the files it needs. The kit becomes the default, not a thing people remember to do.</div>
+    <div class="done"><span class="k d">Done when</span> <code>CLAUDE.md</code>/<code>AGENTS.md</code> are updated and all the <code>docs/*</code> folders + adapters exist.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Adding a new standard later without re-running the installer — the wiring must keep up.</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">5</div><div class="ttl"><h3>Bootstrap the root files &amp; project map</h3><div class="who"><span class="pill lead-r">LEAD</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Generate <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>EXECUTION_ORDER.md</code>, <code>STATE.md</code>, <code>WORK_GRAPH.md</code> and the dependency map.</div>
+    <div class="why"><span class="k w">Why</span> The AI has <b>no memory between sessions</b> — these files <i>are</i> the project's memory. They tell each fresh session what's done, what's next, and how modules connect.</div>
+    <div class="impact"><span class="k i">Impact</span> Any session (or teammate) can pick up exactly where the last left off. No lost context.</div>
+    <div class="done"><span class="k d">Done when</span> The task order and a readable module map exist.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Relying on "the AI remembers." It doesn't — the documents do.</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">6</div><div class="ttl"><h3>Turn on the CI wall (branch protection)</h3><div class="who"><span class="pill lead-r">LEAD</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> In GitHub: require the status checks (backend, frontend, secrets, security) and a review before a branch can merge.</div>
+    <div class="why"><span class="k w">Why</span> The CI workflows can run all day, but until branch protection is on they <b>don't block anything</b>. This switch makes the gate real.</div>
+    <div class="impact"><span class="k i">Impact</span> Nobody — AI or human — can merge red code or skip review. The wall is up.</div>
+    <div class="done"><span class="k d">Done when</span> A test PR with a failing check cannot be merged.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Shipping with CI "installed" but protection off — a gate with the door propped open.</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">7</div><div class="ttl"><h3>Step zero — make dependencies runnable</h3><div class="who"><span class="pill dev">DEV</span><span class="pill lead-r">LEAD</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Run <code>make setup</code> once per machine/CI — it installs the backend and frontend dependencies.</div>
+    <div class="why"><span class="k w">Why</span> The validation gate runs your tests. If the libraries those tests import aren't installed, the tests can't even start — the #1 reason early trials marked work "done" with nothing run.</div>
+    <div class="impact"><span class="k i">Impact</span> "Green locally" becomes possible and trustworthy. <code>make verify</code> really runs the suite.</div>
+    <div class="done"><span class="k d">Done when</span> <code>make setup</code> finishes clean and <code>make verify</code> executes the tests.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Treating "couldn't install, so I skipped tests" as done. No deps = BLOCKED, never done.</div>
+  </div></div>
+
+<div class="phase">Phase B · Phase 3 Handoff <span>prepare everything coding needs — before the first line of code</span></div>
+
+<div class="stp"><div class="hd"><div class="num">8</div><div class="ttl"><h3>QA the tickets (catch bad requirements early)</h3><div class="who"><span class="pill qa">QA</span><span class="pill ba">BA</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Run <code>_ticket-qa.md</code> over <code>docs/tickets/</code>. It flags garbled text, missing fields, broken references, untestable criteria — as <i>questions</i>, not edits.</div>
+    <div class="why"><span class="k w">Why</span> Tickets are what the code is built from. A dropped word or a contradictory rule becomes a bug. Catching it here costs minutes; in QA it costs days.</div>
+    <div class="impact"><span class="k i">Impact</span> The team builds from clean, testable requirements. Fewer "the spec was wrong" surprises mid-sprint.</div>
+    <div class="done"><span class="k d">Done when</span> No open Blocker findings; the BA has fixed or re-generated flagged tickets.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Letting the AI silently "fix" a requirement. It asks; a human decides.</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">9</div><div class="ttl"><h3>Generate the Gherkin test suite &amp; inject the UI</h3><div class="who"><span class="pill qa">QA</span><span class="pill dev">DEV</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Run <code>_generate-gherkin.md</code> → <code>features/</code> (plain-English scenarios: positive, negative, edge, permission, security, regression). Inject approved design screens + tokens into UI placeholders.</div>
+    <div class="why"><span class="k w">Why</span> The Gherkin suite is the <b>shared contract</b> — QA, dev, and client read the same scenarios. It's what QA runs and what every test maps to. UI comes only from <i>approved</i> screens.</div>
+    <div class="impact"><span class="k i">Impact</span> QA has a concrete spec from day one; dev knows what "working" means; coverage can be proven, not claimed.</div>
+    <div class="done"><span class="k d">Done when</span> <code>features/</code> has scenarios per ticket, tagged to their story, and UI specs replace the placeholders.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Happy-path-only scenarios, and inventing UI when no screen is approved (flag it instead).</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">10</div><div class="ttl"><h3>◆ G4 — sign off the handoff bundle</h3><div class="who"><span class="pill lead-r">LEAD</span><span class="pill qa">QA</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Tech Lead confirms tickets/contracts/data model are clear; QA Lead confirms the Gherkin suite is runnable and critical scenarios are covered. Both co-sign.</div>
+    <div class="why"><span class="k w">Why</span> The last cheap moment to catch a gap. Fixing a misunderstanding now is a conversation; after a sprint of code it's a rebuild.</div>
+    <div class="impact"><span class="k i">Impact</span> Development starts from an agreed, complete, testable base. No "we built the wrong thing."</div>
+    <div class="done"><span class="k d">Done when</span> Both leads have signed. <b>No coding before this.</b></div>
+    <div class="avoid"><span class="k a">Avoid</span> Skipping the gate "to save time." It's the cheapest insurance in the process.</div>
+  </div></div>
+
+<div class="phase">Phase C · Per Feature Task <span>the daily loop — this is where developers live</span></div>
+
+<div class="stp"><div class="hd"><div class="num">11</div><div class="ttl"><h3>Build one task (backend first)</h3><div class="who"><span class="pill dev">DEV</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Open the task's prompt; it points the AI to the ticket + standards. Implement backend, then frontend, in one focused session.</div>
+    <div class="why"><span class="k w">Why</span> One task at a time keeps the AI's "desk" clean and the change reviewable. Backend-first sets the API contract before the UI consumes it.</div>
+    <div class="impact"><span class="k i">Impact</span> Small, reviewable pull requests instead of one giant tangled one. Easier to review, easier to revert.</div>
+    <div class="done"><span class="k d">Done when</span> The ticket's behaviour is implemented and tests are written alongside it.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Building five tickets at once, adding scope the ticket doesn't mention, or inventing UI.</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">12</div><div class="ttl"><h3>Validate — prove it ran green</h3><div class="who"><span class="pill dev">DEV</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Run <code>make verify</code> (or <code>_validate.md</code>): lint, type-check, tests + coverage, build. Paste the <b>real output</b> into <code>docs/gates/&lt;ID&gt;.md</code>.</div>
+    <div class="why"><span class="k w">Why</span> "I wrote tests" is not "the tests pass." This makes the difference visible: <code>47 passed</code>, <code>coverage 86%</code> — not a tick.</div>
+    <div class="impact"><span class="k i">Impact</span> No more false "done." If something can't run it's recorded BLOCKED — honest and fixable — never hidden.</div>
+    <div class="done"><span class="k d">Done when</span> Every check is green with pasted evidence, and each acceptance scenario has a passing test.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Writing "PASS" without output, or skipping/weakening a test to go green.</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">13</div><div class="ttl"><h3>Fresh-eyes review (separate context)</h3><div class="who"><span class="pill dev">DEV</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Run the <code>code-review</code> subagent (Claude Code) or a <b>new chat</b> (Cursor/Windsurf). It hunts for defects against the ticket + standards and writes <code>docs/reviews/&lt;ID&gt;.md</code>.</div>
+    <div class="why"><span class="k w">Why</span> The AI that wrote the code is the worst judge of it — it confidently passes its own work. A clean separate session catches what the author can't see.</div>
+    <div class="impact"><span class="k i">Impact</span> Real defects (a missing permission check, an off-by-one, an untested branch) are caught before a human ever looks.</div>
+    <div class="done"><span class="k d">Done when</span> No open Blocker/Major findings; the report cites evidence (file:line), not "looks good."</div>
+    <div class="avoid"><span class="k a">Avoid</span> Reviewing in the same chat that wrote the code — that defeats the point.</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">14</div><div class="ttl"><h3>Open the pull request — CI runs the wall</h3><div class="who"><span class="pill dev">DEV</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Push and open a PR. GitHub re-runs every check plus secret + security scans. Fill the PR template (the gate checklist).</div>
+    <div class="why"><span class="k w">Why</span> Steps 12–13 run on trust. CI runs the same checks on a neutral server where nothing can be skipped — and it <b>blocks the merge button</b> if anything fails.</div>
+    <div class="impact"><span class="k i">Impact</span> The same standard for everyone, every time. A leaked password or failing test cannot reach main.</div>
+    <div class="done"><span class="k d">Done when</span> All CI checks are green on the PR.</div>
+    <div class="avoid"><span class="k a">Avoid</span> "It passed on my machine" as a reason to bypass a red CI. Fix the cause.</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">15</div><div class="ttl"><h3>Human gate → merge</h3><div class="who"><span class="pill lead-r">LEAD</span><span class="pill dev">DEV</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> A reviewer who is <b>not the author</b> judges feel, scope, and fit, and records Approved / Conditional / Rejected. Merge only when CI is green AND approved.</div>
+    <div class="why"><span class="k w">Why</span> Machines check correctness; only a person can judge "is this right for our users and in scope?" The AI never approves its own work.</div>
+    <div class="impact"><span class="k i">Impact</span> Accountability and judgement stay human. The coverage matrix + audit log update automatically on merge.</div>
+    <div class="done"><span class="k d">Done when</span> A human Approved (or Conditional after the listed edits) and the branch is merged.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Merging on a Pending gate, or letting the author approve their own PR.</div>
+  </div></div>
+
+<div class="phase">Phase D · Release <span>the whole-product pass — this is where QA leads</span></div>
+
+<div class="stp"><div class="hd"><div class="num">16</div><div class="ttl"><h3>QA phase — run the suite, classify defects</h3><div class="who"><span class="pill qa">QA</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Run <code>_qa-run.md</code>: execute the Gherkin suite across all areas (functional, regression, security, permissions, accessibility…), log defects with severity, do a regression-impact analysis.</div>
+    <div class="why"><span class="k w">Why</span> Per-task gates check one feature; the QA phase checks how the <b>whole product</b> behaves and regresses. It also measures how many bugs escaped the dev gates — so we tighten them.</div>
+    <div class="impact"><span class="k i">Impact</span> A clear, classified picture of what works, what's broken, and what the change might have re-broken — before a client sees it.</div>
+    <div class="done"><span class="k d">Done when</span> The four QA artifacts exist: execution checklist, defect log, regression impact, release readiness.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Marking a coverage area "passed" without evidence. "Not run" is recorded honestly, never faked.</div>
+  </div></div>
+
+<div class="stp"><div class="hd"><div class="num">17</div><div class="ttl"><h3>Measure &amp; decide — go / no-go</h3><div class="who"><span class="pill qa">QA</span><span class="pill lead-r">LEAD</span></div></div></div>
+  <div class="bd">
+    <div class="row"><span class="k">What</span> Run <code>_compute-metrics.md</code> for the accuracy basket (coverage %, escaped-defect count, CI pass…). QA Lead + Tech Lead make the human go/no-go on the release-readiness report.</div>
+    <div class="why"><span class="k w">Why</span> This is how "90–95% accuracy" stops being a slogan and becomes a number you can show a client — measured from real evidence, with anything not-yet-measurable marked honestly, never zero.</div>
+    <div class="impact"><span class="k i">Impact</span> Releases ship on facts, not optimism. No-go is automatic if any Blocker/Critical defect is open.</div>
+    <div class="done"><span class="k d">Done when</span> The metrics report is generated and a human records GO or NO-GO with reasons.</div>
+    <div class="avoid"><span class="k a">Avoid</span> Claiming an accuracy figure without the basket behind it.</div>
+  </div></div>
+
+<h2><span class="n">Your loop at a glance</span> — per-role cheat sheets</h2>
+<p class="lead">You don't need all 17 steps in your head. Here's just your slice.</p>
+<div class="grid2">
+  <div class="cheat" style="background:#f3f7ff"><h3><span class="pill dev">DEV</span> A developer's day</h3>
+    <ol><li>Pick the next task → open its prompt.</li><li>Build it (backend, then frontend) from the ticket only.</li><li><code>make verify</code> → paste real output in the gate report.</li><li>Run the review in a <b>fresh</b> session → fix Blocker/Major.</li><li>Open the PR → wait for CI green.</li><li>Get a non-author's approval → merge.</li></ol></div>
+  <div class="cheat" style="background:#f1faf4"><h3><span class="pill qa">QA</span> A QA engineer's flow</h3>
+    <ol><li>Ticket-QA the requirements before coding starts.</li><li>Own the Gherkin suite — cover negatives/edges/permissions.</li><li>At release, run the suite across all areas.</li><li>Log defects with severity; note which escaped the dev gates.</li><li>Do the regression-impact pass on what changed.</li><li>Fill release readiness → recommend go/no-go.</li></ol></div>
+  <div class="cheat" style="background:#f8f4fd"><h3><span class="pill lead-r">LEAD</span> Tech / QA Lead</h3>
+    <ol><li>Run project setup (steps 1–7) once; turn on the CI wall.</li><li>Co-sign the G4 handoff before any code.</li><li>Be the non-author reviewer at the human gate.</li><li>Make the release go/no-go on the evidence.</li><li>Re-run the installer whenever a standard changes.</li></ol></div>
+  <div class="cheat" style="background:#fdf7ef"><h3><span class="pill ba">BA</span> Business Analyst</h3>
+    <ol><li>Provide a clean, complete Jira CSV.</li><li>Resolve ticket-QA flags (you fix the requirement, not the AI).</li><li>Confirm scope; raise change requests for anything extra.</li><li>Keep requirements traceable to user stories.</li></ol></div>
+</div>
+
+<h2><span class="n">What your team gets</span></h2>
+<div class="grid3">
+  <div class="card big"><b>Speed without the scare.</b><p class="lead" style="margin:6px 0 0">Ship AI-built features fast, with four cheap checkpoints catching the confident-but-wrong work first.</p></div>
+  <div class="card big"><b>Proof, not promises.</b><p class="lead" style="margin:6px 0 0">Every "done" has pasted evidence; every release has a measured accuracy basket you can show a client.</p></div>
+  <div class="card big"><b>Nothing falls through.</b><p class="lead" style="margin:6px 0 0">Every line traces to a story and a test; every approval, rejection, and fix is logged for audit.</p></div>
+</div>
+
+<footer>Citrusbug AI Development Kit — Onboarding tab · 2026-06-19 · The "why" behind each gate lives in the kit's <code>agents/</code> standards.</footer>
+</div><!-- /wrap -->
+</div><!-- /panel onboard -->
+
+<!-- ============================ PANEL 2: OPERATING GUIDE ============================ -->
+<div id="guide" class="panel">
+<div class="wrap">
+<header class="top">
+  <div class="kicker">Citrusbug ADLC · Build &amp; Operate Boundary</div>
+  <h1>AI Development Kit — Operating Guide</h1>
+  <p class="sub">v2, hardened. The lookup reference: how the kit works, what every file does, the full SOP, what to avoid, and what must be true before you start. Tool-neutral. This supersedes the original setup SOP.</p>
+</header>
+
+<nav class="toc">
+  <a href="#how">1 How it works</a>
+  <a href="#flow">2 Top-level flow</a>
+  <a href="#chain">3 Per-task chain</a>
+  <a href="#folders">4 Folder structure</a>
+  <a href="#steps">5 Step by step</a>
+  <a href="#roles">6 Roles</a>
+  <a href="#dodont">7 Do / Don't</a>
+  <a href="#prereq">8 Prerequisites</a>
+  <a href="#measure">9 Measurement</a>
+  <a href="#trouble">10 Troubleshooting</a>
+  <a href="#glossary">11 Glossary</a>
+</nav>
+
+<h2 id="how"><span class="n">1.</span> How the kit works (the 60-second idea)</h2>
+<p class="lead">The kit is built on one principle: <b>assist the AI where it is already strong, and instruct only where it is weak or where a mistake is costly.</b> The AI is good at writing code; it is weak at checking its own work. So implementation stays light and the weight goes on verification. Three layers do the job:</p>
+<div class="grid3">
+  <div class="card"><h3>① Standards (instruct)</h3><p class="lead" style="margin:0">The <code>agents/*.md</code> files — reusable engineering rules. They rarely change between projects.</p></div>
+  <div class="card"><h3>② Context (the desk)</h3><p class="lead" style="margin:0">The <code>docs/</code> files — tickets, gate reports, matrix, audit log. The AI has no memory; project memory lives here, re-fed each step.</p></div>
+  <div class="card"><h3>③ Gates (verify)</h3><p class="lead" style="margin:0">Validation → review → CI → human. Four checkpoints that catch what the builder misses.</p></div>
+</div>
+<p class="note">Tool-neutral: one canonical standard per rule + a thin adapter per tool. Claude Code reads <code>AGENTS.md</code> + a subagent; Cursor reads <code>.cursor/rules/</code>; Windsurf reads <code>.windsurf/rules/</code>. No rule duplicated. CI runs on a server, so it is tool-agnostic on its own.</p>
+
+<h2 id="flow"><span class="n">2.</span> Top-level flow</h2>
+<p class="lead">From a signed handoff to a shipped release. ◆ marks a hard human gate.</p>
+<div class="flow">
+  <div class="node"><span class="tag">SETUP (once)</span><span class="tx">Bootstrap: tickets + prompts from the Jira CSV, standards, CLAUDE/AGENTS, doc folders, CI workflows, <code>make setup</code>.</span></div>
+  <div class="arrow">↓</div>
+  <div class="node"><span class="tag">PHASE 3</span><span class="tx">Handoff bundle: ticket-QA, generate the <b>Gherkin suite</b>, confirm <code>CLAUDE.md</code>; inject approved design into UI placeholders.</span></div>
+  <div class="arrow">↓</div>
+  <div class="node gate"><span class="tag">◆ G4</span><span class="tx">Tech Lead + QA Lead co-sign the bundle is import-ready and runnable before any code.</span></div>
+  <div class="arrow">↓</div>
+  <div class="node"><span class="tag">DEVELOPMENT</span><span class="tx">Per-task loop (§3), one feature at a time, backend-first. Every task passes the four gates before merge.</span></div>
+  <div class="arrow">↓</div>
+  <div class="node"><span class="tag">QA PHASE</span><span class="tx">System-level pass: run the Gherkin suite, classify defects, regression impact, release-readiness basket.</span></div>
+  <div class="arrow">↓</div>
+  <div class="node gate"><span class="tag">◆ RELEASE</span><span class="tx">Human go/no-go (QA Lead + Tech Lead). Then deploy &amp; monitor (Phase 4 — future).</span></div>
+  <div class="arrow">↓</div>
+  <div class="node"><span class="tag">MEASURE</span><span class="tx">Accuracy metrics + audit log run alongside throughout — the proof the targets are met.</span></div>
+</div>
+
+<h2 id="chain"><span class="n">3.</span> The per-task quality chain (the core loop)</h2>
+<p class="lead">Every feature task runs this. Four checkpoints, each catching what the previous can't.</p>
+<div class="flow">
+  <div class="node"><span class="tag">TICKET-QA</span><span class="tx">Before building: the ticket is checked for noise/garble/missing fields. Garbled requirement in = garbled code out.</span></div>
+  <div class="arrow">↓</div>
+  <div class="node"><span class="tag">BUILD</span><span class="tx">Implement from the ticket (backend first, then frontend). UI only from an approved screen.</span></div>
+  <div class="arrow">↓</div>
+  <div class="node pass"><span class="tag">① VALIDATE</span><span class="tx">Run lint, types, tests, coverage, build. Record real output in <code>docs/gates/</code>. Can't run = BLOCKED.</span></div>
+  <div class="arrow">↓</div>
+  <div class="node pass"><span class="tag">② REVIEW</span><span class="tx">Fresh-eyes defect hunt in a <b>separate context</b>. Fix Blocker/Major first. The builder never reviews itself.</span></div>
+  <div class="arrow">↓</div>
+  <div class="node gate"><span class="tag">③ CI GATE</span><span class="tx">On the PR, the server re-runs every check + secret/security scans and <b>blocks merge</b> on failure.</span></div>
+  <div class="arrow">↓</div>
+  <div class="node gate"><span class="tag">④ HUMAN GATE</span><span class="tx">A non-author approves: Approved/Conditional/Rejected. The AI never self-approves.</span></div>
+  <div class="arrow">↓</div>
+  <div class="node pass"><span class="tag">MERGE</span><span class="tx">Only when CI is green AND a human approved. Audit log + coverage matrix updated.</span></div>
+</div>
+
+<h2 id="folders"><span class="n">4.</span> Folder structure &amp; what each file does</h2>
+<p class="lead">What a project looks like <b>after install</b>. Legend: <span class="pill ai">AI</span> AI maintains · <span class="pill hu">HUMAN</span> human owns · <span class="pill both">BOTH</span> shared.</p>
+<div class="card tree">project-root/
+├── <b>CLAUDE.md</b>            <span class="cm"># entry point: what to read + the gate rules</span>
+├── <b>AGENTS.md</b>            <span class="cm"># routing: which standard loads when</span>
+├── <b>EXECUTION_ORDER.md</b>   <span class="cm"># ordered task list</span>
+├── <b>STATE.md</b>             <span class="cm"># tiny progress tracker + each task's gate state</span>
+├── <b>WORK_GRAPH.md</b>        <span class="cm"># readable module/dependency map</span>
+├── <b>DATABASE_SCHEMA.dbml</b> <span class="cm"># canonical DB schema — wins over tickets on structure</span>
+├── .claudeignore          <span class="cm"># keep raw CSV / build noise out of the AI's view</span>
+├── .claude/               <span class="cm"># settings.json (permissions) + agents/code-review.md</span>
+│
+├── <b>agents/</b>              <span class="cm"># THE STANDARDS (instruction layer — rarely change)</span>
+│   ├── tech-stack · backend · frontend · delivery · universal
+│   ├── validation-gate · code-review · human-gate    <span class="cm"># the gates (#1 #2 #4)</span>
+│   ├── traceability · design-handoff · gherkin-suite  <span class="cm"># (#6 #5 #7)</span>
+│   └── qa-phase · accuracy-metrics · document-control · quality-gate  <span class="cm"># (#9 #8 #10 #3)</span>
+│
+├── <b>prompts/</b>             <span class="cm"># thin wrappers: per-task + _validate _review _ticket-qa …</span>
+├── <b>docs/</b>
+│   ├── tickets/           <span class="cm"># SOURCE OF TRUTH per task</span>
+│   ├── gates/ reviews/    <span class="cm"># per-task validation evidence + review findings</span>
+│   ├── traceability/      <span class="cm"># COVERAGE_MATRIX + TICKET_QA_REPORT</span>
+│   ├── design/            <span class="cm"># UI specs + handoff manifest (G3 record)</span>
+│   ├── qa/ metrics/ audit/<span class="cm"># release artifacts · accuracy · audit log</span>
+│
+├── <b>features/</b>            <span class="cm"># the runnable Gherkin suite — QA backbone</span>
+├── <b>setup/</b>               <span class="cm"># make setup / verify</span>
+├── raw_csv/               <span class="cm"># Jira export — ARCHIVAL after tickets exist</span>
+├── &lt;backend repo&gt;/        <span class="cm"># FastAPI + .github/workflows/ (CI)</span>
+└── &lt;frontend repo&gt;/       <span class="cm"># React + .github/workflows/ (CI) + PR template</span>
+</div>
+
+<h3>Impact of the key files</h3>
+<table>
+  <tr><th>File / folder</th><th>Use</th><th>Impact if missing/ignored</th><th>Owner</th></tr>
+  <tr><td><code>docs/tickets/</code></td><td>Single source of truth per task.</td><td>AI invents scope or builds the wrong thing.</td><td><span class="pill both">BOTH</span></td></tr>
+  <tr><td><code>agents/*</code></td><td>Standards re-fed every task.</td><td>Architecture drifts; security shortcuts slip in.</td><td><span class="pill hu">HUMAN</span></td></tr>
+  <tr><td><code>validation-gate</code> + gates/</td><td>"Done" = ran &amp; passed, with evidence.</td><td>Tests written-not-run; false "done".</td><td><span class="pill ai">AI</span></td></tr>
+  <tr><td><code>code-review</code> + reviews/</td><td>Fresh-eyes defect hunt.</td><td>Builder passes its own work; defects ship.</td><td><span class="pill ai">AI</span></td></tr>
+  <tr><td>CI workflows</td><td>Server-side gate; blocks merge.</td><td>Only enforcement is honor-system.</td><td><span class="pill hu">HUMAN</span></td></tr>
+  <tr><td><code>human-gate</code></td><td>A person approves before merge.</td><td>Unreviewed AI code merges.</td><td><span class="pill hu">HUMAN</span></td></tr>
+  <tr><td><code>traceability</code> + matrix</td><td>Every scenario maps to a test.</td><td>Untraceable code; coverage unprovable.</td><td><span class="pill ai">AI</span></td></tr>
+  <tr><td><code>features/</code></td><td>The runnable spec QA executes.</td><td>QA has nothing to run against.</td><td><span class="pill ai">AI</span></td></tr>
+  <tr><td><code>design/</code> manifest</td><td>UI from approved screens only.</td><td>AI invents generic UI; design diverges.</td><td><span class="pill both">BOTH</span></td></tr>
+  <tr><td><code>metrics/</code></td><td>Turns "90–95%" into a number.</td><td>Accuracy asserted, not proven.</td><td><span class="pill ai">AI</span></td></tr>
+  <tr><td><code>audit/</code></td><td>Record of AI/human actions.</td><td>No trail of approvals/rejections.</td><td><span class="pill ai">AI</span></td></tr>
+</table>
+<p class="note">The <code>dev-kit/NN-*/</code> folders are the staging area (each fix + its INTEGRATION guide). They are not copied into the project — the installer lays down the structure above.</p>
+
+<h2 id="steps"><span class="n">5.</span> Step-by-step (summary)</h2>
+<p class="lead">The deep version — with the why, impact, and pitfalls per step — is the <b>① Onboarding</b> tab. This is the quick index.</p>
+<div class="grid2">
+  <div class="card"><b>A · Setup (once)</b><ul class="tight"><li>1 Workspace + Jira CSV in <code>raw_csv/</code></li><li>2 Generate tickets + prompts</li><li>3 Add standards + tech stack</li><li>4 Install the hardening (Fix #0)</li><li>5 Bootstrap root files + map</li><li>6 Turn on the CI wall (branch protection)</li><li>7 <code>make setup</code> — deps runnable</li></ul></div>
+  <div class="card"><b>B · Phase 3 handoff</b><ul class="tight"><li>8 Ticket-QA the requirements</li><li>9 Generate Gherkin suite + inject UI</li><li>10 ◆ G4 sign-off (no code before this)</li></ul>
+  <b>C · Per task</b><ul class="tight"><li>11 Build (backend first)</li><li>12 Validate (ran green + evidence)</li><li>13 Fresh-eyes review (separate context)</li><li>14 Open PR → CI green</li><li>15 Human gate → merge</li></ul>
+  <b>D · Release</b><ul class="tight"><li>16 QA phase (suite + defects + regression)</li><li>17 Metrics + ◆ go/no-go</li></ul></div>
+</div>
+
+<h2 id="roles"><span class="n">6.</span> Roles &amp; ownership</h2>
+<table>
+  <tr><th>Activity</th><th>AI does</th><th>Human owns</th></tr>
+  <tr><td>Tickets &amp; prompts</td><td>Generate; ticket-QA flags</td><td>BA fixes flagged tickets</td></tr>
+  <tr><td>Implementation</td><td>Write BE + FE code, tests</td><td>Standards; merge decision</td></tr>
+  <tr><td>Validation gate</td><td>Run checks, record evidence</td><td>—</td></tr>
+  <tr><td>Code review</td><td>Fresh-eyes defect report</td><td>Final judgement at human gate</td></tr>
+  <tr><td>CI gate</td><td>—</td><td>Provision + branch protection</td></tr>
+  <tr><td>Approval / merge</td><td>Never self-approves</td><td>Non-author per task; Tech+QA Lead at G4/release</td></tr>
+  <tr><td>UI specs</td><td>Draft from approved screens</td><td>Design approval; convergence</td></tr>
+  <tr><td>QA phase</td><td>Run suite, draft 4 artifacts</td><td>Exploratory, UX, sign-off</td></tr>
+  <tr><td>Metrics &amp; audit</td><td>Compute &amp; record</td><td>Act on off-target numbers</td></tr>
+</table>
+
+<h2 id="dodont"><span class="n">7.</span> Do / Don't — what to avoid</h2>
+<div class="grid2">
+  <div class="do"><h4>✓ DO</h4><ul class="tight">
+    <li>Run <code>make setup</code> before the first task.</li>
+    <li>Treat <code>docs/tickets/</code> as the only source of truth.</li>
+    <li>Record <b>real</b> output in gate reports.</li>
+    <li>Review in a <b>separate context</b>.</li>
+    <li>Fix the code or report a blocker — the only two moves.</li>
+    <li>Keep every scenario traceable; UI only from approved screens.</li>
+    <li>Re-run Fix #0 whenever you add a standard.</li></ul></div>
+  <div class="dont"><h4>✕ DON'T / AVOID</h4><ul class="tight">
+    <li>Mark "done" with tests written but not run.</li>
+    <li>Write "PASS"/"✓" without the output behind it.</li>
+    <li>Let the builder review or approve its own work.</li>
+    <li>Skip/xfail/weaken a test or lower coverage to pass.</li>
+    <li>Invent UI, scope, or a requirement — flag a gap.</li>
+    <li>Read the raw CSV during coding or trust old chat memory.</li>
+    <li>Merge on a red CI or a Pending human gate.</li></ul></div>
+</div>
+
+<h2 id="prereq"><span class="n">8.</span> Prerequisites checklist — before development starts</h2>
+<div class="card"><ul class="chk">
+  <li>Signed SOW, approved user stories, signed SRS (Boundary 1 complete).</li>
+  <li>Import-ready Jira CSV in <code>raw_csv/</code>; tickets + prompts generated.</li>
+  <li>Ticket-QA run; no open Blocker findings in the tickets.</li>
+  <li>DATABASE_SCHEMA.dbml present and the named winner for DB structure.</li>
+  <li>Standalone Gherkin suite generated in <code>features/</code>.</li>
+  <li>Approved hi-fi screens + tokens available; UI specs injected (or intentionally placeholder).</li>
+  <li>All agent standards + prompts + doc folders installed (Fix #0).</li>
+  <li>Tool adapter installed (Claude Code subagent / Cursor / Windsurf rules).</li>
+  <li>CI workflows in each repo; branch protection ON and requiring the checks + a review.</li>
+  <li><code>make setup</code> runs clean; <code>make verify</code> executes the suite.</li>
+  <li>G4 sign-off: Tech Lead + QA Lead confirm the handoff bundle.</li>
+  <li>Reviewers named (non-author per task; Tech + QA Lead for gates).</li>
+</ul><p class="note">If any box is unchecked, do not start coding — fix it first. The gates only work if these are true.</p></div>
+
+<h2 id="measure"><span class="n">9.</span> The measurement loop</h2>
+<div class="card"><ul class="tight">
+  <li><b>Requirement coverage %</b> &amp; <b>traceability</b> ← coverage matrix.</li>
+  <li><b>Human-correction %</b>, <b>rework %</b>, <b>review findings</b> ← gates + reviews.</li>
+  <li><b>Gherkin execution readiness</b> ← the suite + gate runs.</li>
+  <li><b>CI pass/fail + coverage %</b> ← the Actions runs.</li>
+  <li><b>QA defect leakage</b> ← the QA defect log (defects that escaped the dev gates).</li>
+</ul><p class="note">A metric with no source artifact is "not yet measurable", never written as 0. The overall figure is validated from the basket, not asserted.</p></div>
+
+<h2 id="trouble"><span class="n">10.</span> Troubleshooting</h2>
+<table>
+  <tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+  <tr><td>Gate BLOCKED — "suite did not run"</td><td>Deps not installed</td><td><code>make setup</code>, or allow installs / pre-provision a lockfile.</td></tr>
+  <tr><td>Review passes broken code</td><td>Review ran in the builder's context</td><td>Run as the subagent / a new chat — reviewer ≠ builder.</td></tr>
+  <tr><td>CI runs but doesn't block</td><td>Branch protection off</td><td>Settings → Branches → require the status checks.</td></tr>
+  <tr><td>UI came out generic</td><td>UI invented, not from a screen</td><td>Use <code>_inject-ui-spec</code> from an approved screen; flag uncovered screens.</td></tr>
+  <tr><td>New standard ignored</td><td>Fix #0 not re-run</td><td>Re-run the installer; update AGENTS/CLAUDE.</td></tr>
+  <tr><td>Orphan tests in the matrix</td><td>Tests with no scenario</td><td>Tag the scenario or remove the test.</td></tr>
+</table>
+
+<h2 id="glossary"><span class="n">11.</span> Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>Standard (agent file)</td><td>A reusable engineering rule in <code>agents/</code>. The instruction layer.</td></tr>
+  <tr><td>Adapter</td><td>A thin per-tool pointer (Claude Code / Cursor / Windsurf) to a standard.</td></tr>
+  <tr><td>Validation gate</td><td>"Done = the checks ran and passed with recorded evidence." (#1)</td></tr>
+  <tr><td>Fresh-eyes review</td><td>An independent defect pass in a separate context. (#2)</td></tr>
+  <tr><td>CI gate</td><td>Server-side checks that block merge on a PR. (#3)</td></tr>
+  <tr><td>Human gate (G4)</td><td>A person's Approved/Conditional/Rejected before merge. (#4)</td></tr>
+  <tr><td>Coverage matrix</td><td>The US→FR→ticket→Gherkin→test table; flags gaps. (#6)</td></tr>
+  <tr><td>Gherkin suite</td><td>The runnable <code>.feature</code> spec QA executes. (#7)</td></tr>
+  <tr><td>Gate state</td><td>Approved / Conditional / Rejected / Pending (human decision).</td></tr>
+  <tr><td>Task status</td><td>DONE / BLOCKED / PENDING-REVIEW (machine status).</td></tr>
+</table>
+
+<footer>Citrusbug AI Development Kit — Operating Guide v2 · 2026-06-19 · Supersedes the original setup SOP. Reference: <code>IMPROVEMENT-LOG.md</code>, <code>ADLC-COVERAGE-AUDIT.md</code>, <code>CROSS-CHECK-REPORT.md</code>.</footer>
+</div><!-- /wrap -->
+</div><!-- /panel guide -->
+
+<script>
+  function showTab(id, btn){
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on');
+    window.scrollTo(0,0);
+  }
+</script>
+</body>
+</html>

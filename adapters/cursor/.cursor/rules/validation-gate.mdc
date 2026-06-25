@@ -1,0 +1,12 @@
+---
+description: Validation Gate — a task is done only when lint, type-check, tests, build, and coverage have actually run and passed, with recorded evidence.
+alwaysApply: true
+---
+
+Follow the Validation Gate standard in `agents/validation-gate.md` for every task. That file is the single source of truth; this rule only enforces that you load and obey it.
+
+Before considering any task complete:
+- Run format/lint, type-check, the tests for every layer you touched, the build, and coverage for the stack(s) you changed.
+- Record the real command output (never a bare "PASS") in `docs/gates/<TASK_ID>.md`, using `docs/gates/_GATE_REPORT_TEMPLATE.md`.
+- If a check cannot run (missing dependency, denied install, no DB): STOP and record a BLOCKER. Do not mark the task done, and do not claim a suite passed when it did not execute.
+- Never skip, xfail, comment out, or weaken a test, and never lower the coverage threshold, to go green.

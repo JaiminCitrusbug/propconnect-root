@@ -1,0 +1,9 @@
+---
+description: Traceability & coverage — tickets are QA'd before implementation, and every acceptance scenario must trace to a test. Invoke for the ticket-QA and coverage-matrix passes.
+alwaysApply: false
+---
+
+Follow `agents/traceability.md` — the single source of truth.
+
+- After tickets are generated and before any implementation, run the ticket-QA pass (`prompts/_ticket-qa.md`) in a fresh chat. Report findings into `docs/traceability/TICKET_QA_REPORT.md`. Do not rewrite requirements — a human fixes the source ticket.
+- At handoff and as gate reports land, refresh the coverage matrix (`prompts/_coverage-matrix.md`) into `docs/traceability/COVERAGE_MATRIX.md`. Flag every uncovered scenario, orphan test, and unticketed FR. Never invent a trace — flag unclear mappings as gaps.

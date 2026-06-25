@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Validation Gate — How To Run It</title>
+<style>
+  :root{
+    --ink:#1a1d24; --muted:#5b6472; --line:#e2e6ec; --bg:#f6f8fa; --card:#fff;
+    --accent:#2563eb; --green:#15803d; --green-bg:#e7f6ec; --red:#b42318; --red-bg:#fdecea;
+    --amber:#b54708; --amber-bg:#fef3e6; --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto;padding:40px 24px 64px}
+  header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:28px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  h1{font-size:30px;margin:6px 0 6px}
+  .sub{color:var(--muted);font-size:15px;max-width:62ch}
+  h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+     margin:38px 0 14px;font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:14px}
+  .rule{background:#111418;color:#f4f6f8;border-radius:12px;padding:20px 22px;margin-bottom:14px}
+  .rule b{color:#fff}
+  code,kbd{font-family:var(--mono);font-size:13px}
+  .cmd{display:block;background:#0f1115;color:#e6edf3;border-radius:8px;padding:12px 14px;
+       margin:8px 0;font-family:var(--mono);font-size:13px;overflow-x:auto;white-space:pre}
+  .cmd .c{color:#7d8aa0}
+  .step{display:flex;gap:16px;align-items:flex-start;margin-bottom:8px}
+  .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;
+       font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .step .body{flex:1}
+  .step h3{margin:2px 0 4px;font-size:16px}
+  .step p{margin:0;color:var(--muted);font-size:14px}
+  /* flow */
+  .flow{display:flex;flex-direction:column;gap:0;margin:6px 0}
+  .node{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:13px 16px;
+        display:flex;align-items:center;gap:12px}
+  .node .tag{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700;flex:none;width:92px}
+  .node .txt{font-size:14px}
+  .arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1;padding:5px 0}
+  .branch{display:flex;gap:12px;margin-top:6px}
+  .branch .node{flex:1}
+  .pass{border-color:#bfe3cb;background:var(--green-bg)} .pass .tag{color:var(--green)}
+  .block{border-color:#f3c9c2;background:var(--red-bg)} .block .tag{color:var(--red)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  td code{background:var(--bg);padding:1px 5px;border-radius:4px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+  .pill.g{background:var(--green-bg);color:var(--green)} .pill.r{background:var(--red-bg);color:var(--red)}
+  .pill.a{background:var(--amber-bg);color:var(--amber)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .note{font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+  @media(max-width:680px){.two{grid-template-columns:1fr}.node .tag{width:auto}}
+  @media print{body{background:#fff}.card,.rule,.node{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">Citrusbug ADLC · Dev Kit · Fix #1</div>
+  <h1>The Validation Gate — How To Run It</h1>
+  <p class="sub">A task is not done because code was written. It is done only when the checks actually <b>ran</b> and <b>passed</b>, with real output recorded. Works the same in Claude Code, Cursor, and Windsurf.</p>
+</header>
+
+<div class="rule">
+  <b>The one rule:</b> &nbsp;A task is <b>DONE</b> only when lint, type-check, tests, build, and coverage have been <b>executed</b> and passed — with the real command output recorded in <code>docs/gates/&lt;TASK_ID&gt;.md</code>. Writing tests is not running them. A check that can't run is a <b>BLOCKER</b>, never a silent pass.
+</div>
+
+<h2>Step Zero — do this once per machine / CI</h2>
+<div class="card">
+  <p style="margin:0 0 4px;font-size:14px">The gate is worthless if the agent can't run the commands. In the dry run, installs were denied, so tests never had their dependencies. Make deps ready first:</p>
+  <div class="cmd"><span class="c"># from the workspace root, once per environment</span>
+make setup        <span class="c"># installs backend (venv + reqs) and frontend (npm ci)</span></div>
+  <p class="note">Prefer this (Path A) over loosening install permissions. It touches no security policy and matches how CI will install deps later. Override folder names if needed: <code>make setup BE_DIR=backend FE_DIR=frontend</code>.</p>
+</div>
+
+<h2>The per-task loop</h2>
+<div class="card">
+  <div class="flow">
+    <div class="node"><span class="tag">BUILD</span><span class="txt">Implement the task from <code>docs/tickets/&lt;ID&gt;.md</code> (backend first, then frontend).</span></div>
+    <div class="arrow">↓</div>
+    <div class="node"><span class="tag">VALIDATE</span><span class="txt">Run <code>prompts/_validate.md</code> — or just <code>make verify</code> — to run every check.</span></div>
+    <div class="arrow">↓</div>
+    <div class="node"><span class="tag">RECORD</span><span class="txt">Fill <code>docs/gates/&lt;ID&gt;.md</code> with the real output (counts, coverage %) — not a tick.</span></div>
+    <div class="arrow">↓</div>
+    <div class="branch">
+      <div class="node pass"><span class="tag">ALL GREEN</span><span class="txt">Every check passed + every Gherkin scenario has a passing test → <span class="pill g">DONE</span> (then human gate, Fix #4)</span></div>
+      <div class="node block"><span class="tag">ANY RED / CAN'T RUN</span><span class="txt">A check failed or couldn't run → <span class="pill r">BLOCKED</span> · fix the code or report the blocker</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>What "verify" runs</h2>
+<div class="card">
+  <div class="cmd">make verify     <span class="c"># runs all of the below, then one PASS/FAIL</span></div>
+  <table>
+    <tr><th>Check</th><th>Backend (Python)</th><th>Frontend (Node)</th></tr>
+    <tr><td>Lint</td><td><code>ruff check .</code></td><td><code>npm run lint</code></td></tr>
+    <tr><td>Type-check</td><td><code>mypy .</code></td><td><code>npm run typecheck</code></td></tr>
+    <tr><td>Tests + coverage</td><td><code>pytest --cov</code></td><td><code>npm run test</code></td></tr>
+    <tr><td>Build</td><td>—</td><td><code>npm run build</code></td></tr>
+  </table>
+  <p class="note">Adjust to your repo's real script names. Coverage target defaults to 80% on new/changed code.</p>
+</div>
+
+<h2>Evidence rule — a tick is not evidence</h2>
+<div class="two">
+  <div class="card" style="border-color:#bfe3cb">
+    <span class="pill g">DO</span>
+    <div class="cmd" style="margin-top:10px">pytest --cov
+<span class="c">47 passed, 0 failed</span>
+<span class="c">coverage: 86%</span></div>
+    <p style="font-size:13px;color:var(--muted);margin:6px 0 0">Paste the real command and its summary line.</p>
+  </div>
+  <div class="card" style="border-color:#f3c9c2">
+    <span class="pill r">DON'T</span>
+    <div class="cmd" style="margin-top:10px">Tests: PASS ✓
+<span class="c">(nothing actually ran)</span></div>
+    <p style="font-size:13px;color:var(--muted);margin:6px 0 0">Never write "PASS" without the output behind it.</p>
+  </div>
+</div>
+
+<h2>Same rule, every tool</h2>
+<div class="card">
+  <table>
+    <tr><th>Tool</th><th>How it loads the gate</th></tr>
+    <tr><td><b>Claude Code</b></td><td>Listed in <code>AGENTS.md</code> (always loaded); referenced from <code>CLAUDE.md</code></td></tr>
+    <tr><td><b>Cursor</b></td><td><code>.cursor/rules/validation-gate.mdc</code> with <code>alwaysApply: true</code></td></tr>
+    <tr><td><b>Windsurf</b></td><td><code>.windsurf/rules/validation-gate.md</code> with <code>trigger: always_on</code></td></tr>
+  </table>
+  <p class="note">One canonical standard (<code>agents/validation-gate.md</code>). Each adapter only points to it — no rules are duplicated. Change the rule in one place.</p>
+</div>
+
+<h2>Coming next — the durable backstop</h2>
+<div class="card">
+  <p style="margin:0;font-size:14px;color:var(--muted)">The agent self-check catches failures early but runs on the honor system. <b>Fix #3</b> puts the same <code>make verify</code> checks in CI and blocks merge — so the gate holds regardless of which tool or person wrote the code. The self-check is the early catch; CI is the wall.</p>
+</div>
+
+<footer>
+  Citrusbug ADLC — Development Kit · Fix #1 Validation Gate · 2026-06-19 · See <code>dev-kit/01-validation-gate/INTEGRATION.md</code> and <code>dev-kit/IMPROVEMENT-LOG.md</code>.
+</footer>
+</div>
+</body>
+</html>

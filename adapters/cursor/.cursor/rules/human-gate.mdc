@@ -1,0 +1,12 @@
+---
+description: Human Gate (G4) — every task needs a human's Approved/Conditional/Rejected before merge; the AI may never self-approve, and human review overrides AI output.
+alwaysApply: true
+---
+
+Follow the Human Gate standard in `agents/human-gate.md` for every task. It is the single source of truth; this rule only enforces it.
+
+After the validation gate is GREEN:
+- Prepare the review pack using `prompts/_human-gate.md`.
+- Append the Human Gate (G4) section to `docs/gates/<TASK_ID>.md` (from `docs/gates/_HUMAN_GATE_SECTION.md`) and set the task PENDING-REVIEW.
+- Never mark a task Approved and never merge it yourself — only a human sets Approved / Conditional / Rejected.
+- Do not request review on red or blocked work. Human review overrides AI output, always.
